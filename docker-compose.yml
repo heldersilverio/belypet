@@ -1,0 +1,32 @@
+services:
+  redis:
+    image: redis:alpine
+
+  medusa:
+    build: .
+    ports:
+      - "9001:9000"
+      - "8001:8000"
+    env_file:
+      - .env.common
+      - .env.local
+    working_dir: /workspace/storefront
+    volumes:
+      - .:/workspace
+      - storefront_node_modules:/workspace/storefront/node_modules
+      - storefront_turbo:/workspace/storefront/.turbo
+    depends_on:
+      redis:
+        condition: service_started
+    networks:
+      - default
+      - database_network
+    command: sh -c "npm install --include=dev && cd apps/backend && npx medusa db:migrate && npx medusa db:migrate:scripts && cd /workspace/storefront && export NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=$(node scripts/get-publishable-key.cjs) && npm run dev"
+
+networks:
+  database_network:
+    external: true
+
+volumes:
+  storefront_node_modules:
+  storefront_turbo:
