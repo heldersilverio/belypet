@@ -26,7 +26,7 @@ const Hero = () => {
         </Heading>
 
         <div className="flex flex-col gap-4 sm:flex-row">
-          <a href="/products">
+          <a href="/store">
             <Button variant="primary">Ver produtos</Button>
           </a>
           <a href="/collections/dogs">
