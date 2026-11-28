@@ -7,6 +7,8 @@ const BACKEND_URL =
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
 
+const REGIONS_REVALIDATE_SECONDS = 60
+
 const regionMapCache = {
   regionMap: new Map<string, HttpTypes.StoreRegion>(),
   regionMapUpdated: Date.now(),
@@ -24,7 +26,7 @@ async function getRegionMap(cacheId: string) {
 
   if (
     !regionMap.keys().next().value ||
-    regionMapUpdated < Date.now() - 3600 * 1000
+    regionMapUpdated < Date.now() - REGIONS_REVALIDATE_SECONDS * 1000
   ) {
     try {
       // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
@@ -34,10 +36,9 @@ async function getRegionMap(cacheId: string) {
           "x-publishable-api-key": PUBLISHABLE_API_KEY!,
         },
         next: {
-          revalidate: 3600,
+          revalidate: REGIONS_REVALIDATE_SECONDS,
           tags: [`regions-${cacheId}`],
         },
-        cache: "force-cache",
       })
 
       if (!response.ok) {
@@ -55,6 +56,7 @@ async function getRegionMap(cacheId: string) {
       }
 
       // Create a map of country codes to regions.
+      regionMapCache.regionMap.clear()
       regions.forEach((region: HttpTypes.StoreRegion) => {
         region.countries?.forEach((c) => {
           regionMapCache.regionMap.set(c.iso_2 ?? "", region)
