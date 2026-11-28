@@ -20,6 +20,29 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        brand: {
+          50: "#FFF7ED",
+          100: "#FFEDD5",
+          200: "#FED7AA",
+          300: "#FDBA74",
+          400: "#FB923C",
+          500: "#F97316",
+          600: "#EA580C",
+          700: "#C2410C",
+          800: "#9A3412",
+        },
+        cream: {
+          DEFAULT: "#FFFBF5",
+          dark: "#FFF1DE",
+        },
+        ink: {
+          DEFAULT: "#1C1917",
+          soft: "#44403C",
+        },
+        leaf: {
+          DEFAULT: "#15803D",
+          light: "#DCFCE7",
+        },
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",

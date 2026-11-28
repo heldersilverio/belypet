@@ -100,6 +100,11 @@ docker compose stop medusa
  gunzip -c ~/Downloads/bellypet_db-latest.sql.gz | "/Applications/pgAdmin 4.app/Contents/SharedSupport/psql" -h 127.0.0.1 -p 5432 -U admin -d bellypet_db
 ```
 
+## Testar envio de email
+
+```bash
+docker compose exec medusa sh -c "cd apps/backend && npx medusa exec ./src/scripts/test-email.ts"
+```
 
 ## Teste de conectividade
 

@@ -50,6 +50,7 @@ ${links.join("\n")}
 - [Cart](${base}/cart)
 
 ## Policies
+- [Customer service](${base}/customer-service)
 - [Shipping information](${base}/shipping)
 - [Return policy](${base}/returns)
 - [Terms of service](${base}/terms)

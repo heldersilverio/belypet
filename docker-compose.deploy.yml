@@ -1,6 +1,6 @@
 services:
   medusa:
-    image: bellypet-store:1.0.8
+    image: bellypet-store:1.0.9
     env_file:
       - .env.common
       - .env

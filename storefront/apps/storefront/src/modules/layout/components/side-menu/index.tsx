@@ -14,9 +14,10 @@ import { Locale } from "@lib/data/locales"
 
 const SideMenuItems = {
   Home: "/",
-  Store: "/store",
-  Account: "/account",
-  Cart: "/cart",
+  Loja: "/store",
+  Galeria: "/gallery",
+  Conta: "/account",
+  Carrinho: "/cart",
 }
 
 // Pathnames look like `/dk/store`, so the first segment is the country code.

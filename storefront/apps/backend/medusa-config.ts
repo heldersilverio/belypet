@@ -10,6 +10,29 @@ const PUBLIC_BACKEND_URL = (
 
 module.exports = defineConfig({
   modules: [
+    ...(process.env.MAILGUN_API_KEY
+      ? [
+          {
+            key: Modules.NOTIFICATION,
+            resolve: '@medusajs/medusa/notification',
+            options: {
+              providers: [
+                {
+                  resolve: './src/modules/mailgun-notification',
+                  id: 'mailgun',
+                  options: {
+                    channels: ['email'],
+                    api_key: process.env.MAILGUN_API_KEY,
+                    domain: process.env.MAILGUN_DOMAIN,
+                    from: process.env.MAILGUN_FROM,
+                    url: process.env.MAILGUN_URL,
+                  },
+                },
+              ],
+            },
+          },
+        ]
+      : []),
     {
       key: Modules.FILE,
       resolve: '@medusajs/medusa/file',
