@@ -7,17 +7,16 @@ export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${STORE_NAME}.`,
+  title: "Contacto",
+  description: `Como contactar ${STORE_NAME}.`,
 }
 
 export default function ContactPage() {
   return (
-    <PolicyPage title="Contact">
+    <PolicyPage title="Contacto">
       <PlaceholderNotice />
       <p>
-        Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
-        customer service and include your order number.
+        Dúvidas sobre um pedido, envio ou devolução? Contacte o serviço de atendimento ao cliente da {STORE_NAME} e inclua o número do seu pedido.
       </p>
     </PolicyPage>
   )

@@ -7,22 +7,22 @@ export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Privacy policy",
-  description: `How ${STORE_NAME} collects and uses personal data.`,
+  title: "Política de Privacidade",
+  description: `Como ${STORE_NAME} coleta e utiliza dados pessoais.`,
 }
 
 export default function PrivacyPage() {
   return (
-    <PolicyPage title="Privacy policy">
+    <PolicyPage title="Política de Privacidade">
       <PlaceholderNotice />
       <p>
-        {STORE_NAME} collects the information you provide at checkout, such as
-        your name, email address and shipping address, to process and deliver
-        your order.
+        {STORE_NAME} coleta as informações que você fornece no checkout, como
+        seu nome, endereço de e-mail e endereço de entrega, para processar e entregar
+        seu pedido.
       </p>
       <p>
-        Payment details are handled by our payment provider and are not stored
-        by the store. Cookies are used to keep your cart and sign-in session.
+        Os dados de pagamento são tratados pelo nosso provedor de pagamento e não são armazenados
+        pela loja. Cookies são usados para manter seu carrinho e sua sessão de login.
       </p>
     </PolicyPage>
   )

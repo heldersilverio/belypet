@@ -22,7 +22,7 @@ export default async function Nav() {
         className="bg-amber-100 text-amber-900 text-center text-xs font-medium py-1.5 px-4"
         data-testid="demo-banner"
       >
-        Site de demonstração - Trata-se de um exercício.
+        Site de demonstração - Trata-se de um exercício académico e não de um site real. Nenhuma compra será realizada.
       </div>
       <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
         <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
@@ -38,11 +38,13 @@ export default async function Nav() {
               className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
               data-testid="nav-store-link"
             >
-              Bellypet
+              <img
+                src="/logo.png"
+                alt="Bellypet"
+                width={120}
+                height={32}
+              />
             </LocalizedClientLink>
-            <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-              Demo
-            </span>
           </div>
 
           <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">

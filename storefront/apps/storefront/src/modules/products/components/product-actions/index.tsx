@@ -146,7 +146,7 @@ export default function ProductActions({
           {...{
             toolname: "add_to_cart",
             tooldescription:
-              "Add the selected product variant to the shopping cart",
+              "Adicione a variante de produto selecionada ao carrinho de compras",
           }}
         >
           <input type="hidden" name="product_id" value={product.id} />
@@ -186,7 +186,7 @@ export default function ProductActions({
               className="text-small-regular text-ui-fg-subtle"
               data-testid="product-availability"
             >
-              {inStock ? "In stock" : "Out of stock"}
+              {inStock ? "Em estoque" : "Fora de estoque"}
             </p>
           )}
 
@@ -205,10 +205,10 @@ export default function ProductActions({
             data-testid="add-product-button"
           >
             {!selectedVariant
-              ? "Select variant"
+              ? "Selecione a variante"
               : !inStock || !isValidVariant
-              ? "Out of stock"
-              : "Add to cart"}
+              ? "Fora de estoque"
+              : "Adicionar ao carrinho"}
           </Button>
         </form>
         <MobileActions
