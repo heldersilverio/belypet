@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.prod
-    image: bellypet-store:1.0.9
+    image: bellypet-store:1.0.10
     env_file:
       - .env.common
       - .env.local
