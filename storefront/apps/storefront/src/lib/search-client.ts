@@ -42,6 +42,11 @@ export const priceAttribute = (field: PriceField, currencyCode: string) =>
 export const { searchClient } = createInstantSearchAdapter({
   sdk: sdk as unknown as MedusaSdkLike,
   path: "/store/search",
+  batch: true,
+  headers: {
+    accept: "application/json",
+    "content-type": "application/json",
+  },
   additionalSearchParameters: {
     search_options: {
       match_strategy: "last",

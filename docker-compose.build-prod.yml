@@ -2,20 +2,16 @@ services:
   medusa:
     build:
       context: .
-      dockerfile: Dockerfile
-    image: medusa-storefront:1.0.1
+      dockerfile: Dockerfile.prod
+    image: bellypet-store:1.0.8
     env_file:
       - .env.common
       - .env.local
-    working_dir: /workspace/storefront
     ports:
       - "9001:9000"
       - "8001:8000"
     volumes:
-      - .:/workspace
-      - storefront_node_modules:/workspace/storefront/node_modules
-      - storefront_turbo:/workspace/storefront/.turbo
-    command: sh -c "npm install --include=dev && cd apps/backend && npx medusa db:migrate && npx medusa db:migrate:scripts && cd /workspace/storefront && export NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=$(node scripts/get-publishable-key.cjs) && npm run build && npm run start"
+      - bellypet_static:/workspace/storefront/apps/backend/static
     depends_on:
       redis:
         condition: service_started
@@ -33,5 +29,4 @@ networks:
     external: true
 
 volumes:
-  storefront_node_modules:
-  storefront_turbo:
+  bellypet_static:

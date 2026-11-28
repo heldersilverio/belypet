@@ -5,18 +5,26 @@ import useToggleState from "@lib/hooks/use-toggle-state"
 import { ArrowRightMini, XMark } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { Text, clx } from "@modules/common/components/ui"
+import { clx } from "@modules/common/components/ui"
+import { usePathname } from "next/navigation"
 import { Fragment } from "react"
 import CountrySelect from "../country-select"
 import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
-
 
 const SideMenuItems = {
   Home: "/",
   Store: "/store",
   Account: "/account",
   Cart: "/cart",
+}
+
+// Pathnames look like `/dk/store`, so the first segment is the country code.
+const isActiveLink = (pathname: string, href: string) => {
+  if (href === "/") {
+    return /^\/[^/]+\/?$/.test(pathname)
+  }
+  return pathname.split("/")[2] === href.slice(1)
 }
 
 type SideMenuProps = {
@@ -28,6 +36,7 @@ type SideMenuProps = {
 const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
   const countryToggleState = useToggleState()
   const languageToggleState = useToggleState()
+  const pathname = usePathname()
 
   return (
     <div className="h-full">
@@ -38,64 +47,103 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
+                  className="group relative h-full flex items-center gap-x-2 font-medium transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
                 >
+                  <span className="flex flex-col gap-y-[5px]" aria-hidden="true">
+                    <span className="block h-[2px] w-5 rounded-full bg-current transition-all duration-200 group-hover:w-4" />
+                    <span className="block h-[2px] w-4 rounded-full bg-current transition-all duration-200 group-hover:w-5" />
+                  </span>
                   Menu
                 </Popover.Button>
               </div>
 
-              {open && (
+              <Transition
+                show={open}
+                as={Fragment}
+                enter="transition-opacity ease-out duration-200"
+                enterFrom="opacity-0"
+                enterTo="opacity-100"
+                leave="transition-opacity ease-in duration-150"
+                leaveFrom="opacity-100"
+                leaveTo="opacity-0"
+              >
                 <div
-                  className="fixed inset-0 z-[50] bg-black/0 pointer-events-auto"
+                  className="fixed inset-0 z-[50] bg-[#111827]/40 backdrop-blur-sm"
                   onClick={close}
                   data-testid="side-menu-backdrop"
                 />
-              )}
+              </Transition>
 
               <Transition
                 show={open}
                 as={Fragment}
-                enter="transition ease-out duration-150"
-                enterFrom="opacity-0"
-                enterTo="opacity-100 backdrop-blur-2xl"
-                leave="transition ease-in duration-150"
-                leaveFrom="opacity-100 backdrop-blur-2xl"
-                leaveTo="opacity-0"
+                enter="transition ease-out duration-300"
+                enterFrom="-translate-x-full"
+                enterTo="translate-x-0"
+                leave="transition ease-in duration-200"
+                leaveFrom="translate-x-0"
+                leaveTo="-translate-x-full"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-ui-fg-on-color m-2 backdrop-blur-2xl">
+                <PopoverPanel className="fixed inset-y-0 left-0 z-[51] flex w-[min(92vw,420px)] flex-col bg-white text-sm text-[#111827] shadow-2xl">
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
+                    className="flex h-full flex-col"
                   >
-                    <div className="flex justify-end" id="xmark">
+                    <div
+                      className="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 px-6"
+                      id="xmark"
+                    >
+                      <span className="flex items-center gap-x-2 text-base font-semibold uppercase tracking-wide">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#111827]" />
+                        Bellypet
+                      </span>
                       <button
                         data-testid="close-menu-button"
                         onClick={close}
                         aria-label="Close menu"
+                        className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111827]"
                       >
                         <XMark />
                       </button>
                     </div>
-                    <ul className="flex flex-col gap-6 items-start justify-start">
-                      {Object.entries(SideMenuItems).map(([name, href]) => {
-                        return (
-                          <li key={name}>
-                            <LocalizedClientLink
-                              href={href}
-                              className="text-3xl leading-10 hover:text-ui-fg-disabled"
-                              onClick={close}
-                              data-testid={`${name.toLowerCase()}-link`}
-                            >
-                              {name}
-                            </LocalizedClientLink>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                    <div className="flex flex-col gap-y-6">
+
+                    <nav className="flex-1 overflow-y-auto px-4 py-6">
+                      <ul className="flex flex-col gap-y-2">
+                        {Object.entries(SideMenuItems).map(([name, href]) => {
+                          const active = isActiveLink(pathname ?? "", href)
+                          return (
+                            <li key={name}>
+                              <LocalizedClientLink
+                                href={href}
+                                className={clx(
+                                  "group flex items-center justify-between rounded-2xl px-4 py-3 text-base font-semibold leading-7 transition-colors duration-150 sm:text-lg",
+                                  active
+                                    ? "bg-[#111827] text-white"
+                                    : "hover:bg-gray-100"
+                                )}
+                                onClick={close}
+                                data-testid={`${name.toLowerCase()}-link`}
+                              >
+                                {name}
+                                <ArrowRightMini
+                                  className={clx(
+                                    "transition-all duration-150",
+                                    active
+                                      ? "opacity-100"
+                                      : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                                  )}
+                                />
+                              </LocalizedClientLink>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </nav>
+
+                    <div className="flex shrink-0 flex-col gap-y-3 border-t border-gray-200 px-6 py-5">
                       {!!locales?.length && (
                         <div
-                          className="flex justify-between"
+                          className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-4 py-2 shadow-sm"
                           onMouseEnter={languageToggleState.open}
                           onMouseLeave={languageToggleState.close}
                         >
@@ -113,7 +161,7 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                         </div>
                       )}
                       <div
-                        className="flex justify-between"
+                        className="flex items-center justify-between rounded-2xl border border-gray-200 bg-white px-4 py-2 shadow-sm"
                         onMouseEnter={countryToggleState.open}
                         onMouseLeave={countryToggleState.close}
                       >
@@ -130,10 +178,10 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                           )}
                         />
                       </div>
-                      <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Medusa Store. All rights
-                        reserved.
-                      </Text>
+                      <p className="pt-1 text-xs text-gray-500">
+                        © {new Date().getFullYear()} BELLYPET. Todos os direitos
+                        reservados.
+                      </p>
                     </div>
                   </div>
                 </PopoverPanel>

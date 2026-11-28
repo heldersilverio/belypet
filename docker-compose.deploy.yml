@@ -1,40 +1,34 @@
 services:
   medusa:
-    image: medusa-storefront:1.0.0
+    image: bellypet-store:1.0.8
     env_file:
       - .env.common
       - .env
-    working_dir: /workspace/storefront
     volumes:
-      - .:/workspace
-      - storefront_node_modules:/workspace/storefront/node_modules
-      - storefront_turbo:/workspace/storefront/.turbo
-    command: sh -c "npm install --include=dev && cd apps/backend && npx medusa db:migrate && npx medusa db:migrate:scripts && cd /workspace/storefront && export NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=$(node scripts/get-publishable-key.cjs) && npm run build && npm run start"
+      - bellypet_static:/workspace/storefront/apps/backend/static
     restart: unless-stopped
     networks:
       - traefik
       - default
-      - database_network
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik"
 
-      - "traefik.http.routers.medusa-admin.rule=Host(`${ADMIN_HOST:-admin.example.com}`)"
+      - "traefik.http.routers.medusa-admin.rule=Host(`${ADMIN_HOST:-bellypet-admin.ostec.pt}`)"
       - "traefik.http.routers.medusa-admin.entrypoints=websecure"
       - "traefik.http.routers.medusa-admin.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.medusa-admin.service=medusa-admin"
       - "traefik.http.services.medusa-admin.loadbalancer.server.port=9000"
 
-      - "traefik.http.routers.medusa-store.rule=Host(`${STOREFRONT_HOST:-shop.example.com}`)"
+      - "traefik.http.routers.medusa-store.rule=Host(`${STOREFRONT_HOST:-bellypet.ostec.pt}`)"
       - "traefik.http.routers.medusa-store.entrypoints=websecure"
       - "traefik.http.routers.medusa-store.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.medusa-store.service=medusa-store"
       - "traefik.http.services.medusa-store.loadbalancer.server.port=8000"
 
 networks:
   traefik:
     external: true
-  database_network:
-    external: true
 
 volumes:
-  storefront_node_modules:
-  storefront_turbo:
+  bellypet_static:

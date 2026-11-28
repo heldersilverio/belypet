@@ -1,5 +1,15 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": [
+    "STORE_CORS",
+    "ADMIN_CORS",
+    "AUTH_CORS",
+    "JWT_SECRET",
+    "COOKIE_SECRET",
+    "NEXT_PUBLIC_MEDUSA_BACKEND_URL",
+    "NEXT_PUBLIC_MEDUSA_BACKEND_URL_INTERNAL",
+    "NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

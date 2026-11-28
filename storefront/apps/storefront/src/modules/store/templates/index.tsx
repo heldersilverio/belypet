@@ -21,7 +21,8 @@ const StoreTemplate = ({ currencyCode }: { currencyCode: string }) => {
         <InstantSearch
           indexName={PRODUCT_INDEX_NAME}
           searchClient={searchClient as unknown as SearchClient}
-          routing
+          // Avoid syncing the listing URL to the route itself: it causes the page
+          // to re-fetch /dk/store repeatedly in dev while the search state changes.
           future={{ preserveSharedStateOnUnmount: true }}
         >
           <Configure hitsPerPage={PRODUCT_LIMIT} />

@@ -1,0 +1,12 @@
+.git
+**/.env
+**/.env.*
+*.md
+Dockerfile*
+docker-compose*.yml
+
+**/node_modules
+**/.next
+**/.turbo
+**/.medusa
+**/.DS_Store

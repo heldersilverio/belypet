@@ -1,0 +1,30 @@
+# Imagem de produção do Medusa (monorepo: apps/backend + apps/storefront)
+FROM --platform=linux/arm64 node:22-slim
+
+WORKDIR /workspace/storefront
+
+# Utilizador não-root (o utilizador "node" já existe na imagem oficial)
+RUN chown node:node /workspace /workspace/storefront
+USER node
+
+# Dependências primeiro (cache de layers): só os package.json dos workspaces
+COPY --chown=node:node storefront/package.json storefront/package-lock.json storefront/.npmrc ./
+COPY --chown=node:node storefront/apps/backend/package.json ./apps/backend/
+COPY --chown=node:node storefront/apps/storefront/package.json ./apps/storefront/
+# --include=dev: turbo, typescript, tailwind, etc. são necessários para o build
+RUN npm ci --include=dev && npm cache clean --force
+
+# Código da aplicação
+COPY --chown=node:node storefront/ ./
+
+# Uploads do file-local (volume persistente no compose); dono node para permitir escrita
+RUN mkdir -p apps/backend/static
+
+ENV NODE_ENV=production
+
+EXPOSE 9000 8000
+
+# O next build precisa da publishable key (só existe na BD) e do backend a correr
+# (fetch de regiões/produtos/sitemap), por isso tudo isto é feito no arranque.
+# Ver storefront/scripts/start-prod.sh.
+CMD ["bash", "scripts/start-prod.sh"]

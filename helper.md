@@ -12,6 +12,11 @@ Depois, edita os arquivos .env gerados com os teus valores.
 
 ## Configurar a base de dados
 
+Entrar na BD:
+```sql
+CREATE DATABASE bellypet_db;
+```
+
 Este template assume que a base de dados PostgreSQL corre num Docker network externo chamado `database_network` e que o container do Medusa se liga a esse network.
 
 1. Cria a network e o volume se ainda não existirem:
@@ -32,7 +37,7 @@ docker compose -f docker-compose-prd.yml up -d
 3. Configura o ficheiro `.env.common` com a connection string correta:
 
 ```env
-DATABASE_URL=postgres://<DB_USERNAME>:<DB_PASSWORD>@postgres-prod:5432/medusa_db?sslmode=disable
+DATABASE_URL=postgres://<DB_USERNAME>:<DB_PASSWORD>@postgres-prod:5432/bellypet_db?sslmode=disable
 REDIS_URL=redis://redis:6379
 ```
 
@@ -77,4 +82,33 @@ docker compose --env-file .env -f docker-compose.deploy.yml up -d
 docker compose ps
 docker compose logs -f medusa
 docker compose down
+```
+## Criar utilizador admin
+```bash 
+docker exec -it bellypet-medusa-1 sh -lc "cd /workspace/storefront/apps/backend && npx medusa user -e bellypet@admin.com -p v3ryStr0ngPassw0rd"
+```
+
+## Backup e restore da base de dados
+
+```bash
+# Backup de prod copiar file GZ para local
+cd ~/LocalDocs/projects/docker/bellypet
+
+docker compose stop medusa
+
+# Carrega o dump da base de dados para o container do PostgreSQL
+ gunzip -c ~/Downloads/bellypet_db-latest.sql.gz | "/Applications/pgAdmin 4.app/Contents/SharedSupport/psql" -h 127.0.0.1 -p 5432 -U admin -d bellypet_db
+```
+
+
+## Teste de conectividade
+
+```bash
+docker logs bellypet-medusa-1 --tail 20
+docker ps --filter name=bellypet-medusa
+
+docker logs traefik --since 5m 2>&1 | grep -i -E 'medusa|bellypet'
+curl -sI https://bellypet.ostec.pt | head -n 3
+curl -sI https://bellypet-admin.ostec.pt/app | head -n 3
+curl -s https://bellypet-admin.ostec.pt/health
 ```
