@@ -447,8 +447,7 @@ export async function updateRegion(countryCode: string, currentPath: string) {
   const regionCacheTag = await getCacheTag("regions")
   revalidateTag(regionCacheTag, { expire: 0 })
 
-  const productsCacheTag = await getCacheTag("products")
-  revalidateTag(productsCacheTag, { expire: 0 })
+  revalidateTag("products", "max")
 
   redirect(`/${countryCode}${currentPath}`)
 }

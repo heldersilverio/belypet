@@ -117,3 +117,13 @@ curl -sI https://bellypet.ostec.pt | head -n 3
 curl -sI https://bellypet-admin.ostec.pt/app | head -n 3
 curl -s https://bellypet-admin.ostec.pt/health
 ```
+
+
+curl -i "https://bellypet.ostec.pt/api/revalidate?tags=products&secret=daca965cb4b5f6e7585c5abf23b48a873374a7a8603910faf128887f3bc6b13e"
+
+docker exec -it <nome_do_contentor_storefront> rm -rf .next/cache
+docker restart <nome_do_contentor_storefront>
+
+curl -sI http://localhost:8001 | head -n 3
+curl -sI http://localhost:9001/app | head -n 3
+curl -s http://localhost:9001/health

@@ -1,9 +1,9 @@
-import { login } from "@lib/data/customer"
+import { login, requestPasswordReset } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -11,6 +11,34 @@ type Props = {
 
 const Login = ({ setCurrentView }: Props) => {
   const [message, formAction] = useActionState(login, null)
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
+  const [resetEmail, setResetEmail] = useState("")
+  const [resetMessage, setResetMessage] = useState<string | null>(null)
+  const [resetError, setResetError] = useState<string | null>(null)
+  const [isSendingReset, setIsSendingReset] = useState(false)
+
+  const onRequestPasswordReset = async () => {
+    setResetMessage(null)
+    setResetError(null)
+
+    if (!resetEmail.trim()) {
+      setResetError("Informe o seu e-mail para recuperar a palavra-passe.")
+      return
+    }
+
+    setIsSendingReset(true)
+
+    try {
+      await requestPasswordReset(resetEmail.trim())
+      setResetMessage(
+        "Se o e-mail existir, enviaremos um link para redefinir a palavra-passe."
+      )
+    } catch (error) {
+      setResetError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setIsSendingReset(false)
+    }
+  }
 
   return (
     <div
@@ -50,6 +78,56 @@ const Login = ({ setCurrentView }: Props) => {
             data-testid="password-input"
           />
         </div>
+        <button
+          type="button"
+          className="mt-3 text-small-regular underline text-ui-fg-base hover:text-ui-fg-interactive"
+          onClick={() => setShowForgotPassword((prev) => !prev)}
+          data-testid="forgot-password-toggle"
+        >
+          Esqueci-me da palavra-passe
+        </button>
+
+        {showForgotPassword && (
+          <div className="mt-4 p-4 border border-ui-border-base rounded-rounded bg-ui-bg-subtle">
+            <p className="text-small-regular text-ui-fg-base mb-3">
+              Introduza o seu e-mail para receber o link de recuperação.
+            </p>
+            <Input
+              label="Email"
+              name="forgot_password_email"
+              type="email"
+              value={resetEmail}
+              onChange={(event) => setResetEmail(event.target.value)}
+              data-testid="forgot-password-email-input"
+            />
+            <button
+              type="button"
+              className="mt-3 underline text-small-regular text-ui-fg-base hover:text-ui-fg-interactive disabled:opacity-50"
+              onClick={onRequestPasswordReset}
+              disabled={isSendingReset}
+              data-testid="forgot-password-submit"
+            >
+              {isSendingReset ? "A enviar..." : "Enviar link de recuperação"}
+            </button>
+            {resetMessage && (
+              <p
+                className="mt-2 text-small-regular text-ui-fg-base"
+                data-testid="forgot-password-success"
+              >
+                {resetMessage}
+              </p>
+            )}
+            {resetError && (
+              <p
+                className="mt-2 text-small-regular text-rose-500"
+                data-testid="forgot-password-error"
+              >
+                {resetError}
+              </p>
+            )}
+          </div>
+        )}
+
         <ErrorMessage
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"

@@ -1,11 +1,24 @@
 import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
-import { getCacheOptions } from "./cookies"
+
+const isDev = process.env.NODE_ENV === "development"
+
+const getCatalogCacheConfig = () => {
+  if (isDev) {
+    return {
+      cache: "no-store" as const,
+      next: undefined,
+    }
+  }
+
+  return {
+    cache: "force-cache" as const,
+    next: { tags: ["categories"] },
+  }
+}
 
 export const listCategories = async (query?: Record<string, unknown>) => {
-  const next = {
-    ...(await getCacheOptions("categories")),
-  }
+  const { cache, next } = getCatalogCacheConfig()
 
   const limit = query?.limit || 100
 
@@ -20,7 +33,7 @@ export const listCategories = async (query?: Record<string, unknown>) => {
           ...query,
         },
         next,
-        cache: "force-cache",
+        cache,
       }
     )
     .then(({ product_categories }) => product_categories)
@@ -28,10 +41,7 @@ export const listCategories = async (query?: Record<string, unknown>) => {
 
 export const getCategoryByHandle = async (categoryHandle: string[]) => {
   const handle = `${categoryHandle.join("/")}`
-
-  const next = {
-    ...(await getCacheOptions("categories")),
-  }
+  const { cache, next } = getCatalogCacheConfig()
 
   return sdk.client
     .fetch<HttpTypes.StoreProductCategoryListResponse>(
@@ -42,7 +52,7 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
           handle,
         },
         next,
-        cache: "force-cache",
+        cache,
       }
     )
     .then(({ product_categories }) => product_categories[0])

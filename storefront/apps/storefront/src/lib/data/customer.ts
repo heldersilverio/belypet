@@ -247,6 +247,25 @@ export async function confirmEmailVerification(
   }
 }
 
+export async function requestPasswordReset(email: string) {
+  return sdk.auth.resetPassword("customer", "emailpass", {
+    identifier: email,
+  })
+}
+
+export async function updateCustomerPassword(
+  email: string,
+  password: string,
+  token: string
+) {
+  return sdk.auth.updateProvider(
+    "customer",
+    "emailpass",
+    { email, password },
+    token
+  )
+}
+
 export async function signout(countryCode: string) {
   await sdk.auth.logout()
 
