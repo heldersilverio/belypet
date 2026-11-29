@@ -4,13 +4,12 @@ import { updateCustomerPassword } from "@lib/data/customer"
 import Input from "@modules/common/components/input"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Button } from "@modules/common/components/ui"
-import { useParams, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 type ResetState = "idle" | "submitting" | "success" | "error"
 
 const ResetPassword = () => {
-  const { countryCode } = useParams<{ countryCode: string }>()
   const searchParams = useSearchParams()
 
   const token = searchParams.get("token")
@@ -127,7 +126,7 @@ const ResetPassword = () => {
 
       {state === "success" && (
         <LocalizedClientLink
-          href={`/${countryCode}/account`}
+          href="/account"
           className="mt-4 underline text-small-regular"
         >
           Iniciar sessão agora
