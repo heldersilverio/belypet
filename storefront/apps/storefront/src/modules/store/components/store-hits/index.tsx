@@ -84,7 +84,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
                   className="group"
                 >
                   <div data-testid="product-wrapper">
-                    <Thumbnail thumbnail={hit.thumbnail} size="full" />
+                    <Thumbnail thumbnail={hit.thumbnail} size="square" fit="contain" />
                     <div className="flex txt-compact-medium mt-4 justify-between">
                       <Text
                         className="text-ui-fg-subtle"
